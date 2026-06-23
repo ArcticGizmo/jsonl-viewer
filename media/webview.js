@@ -10,6 +10,20 @@
 
   vscode.postMessage({ type: 'ready' });
 
+  // Event delegation for expand/collapse. Inline onclick handlers are blocked
+  // by the webview CSP (no 'unsafe-inline' in script-src), so we listen here.
+  document.addEventListener('click', function (event) {
+    var hit = event.target.closest && event.target.closest('.j-toggle, .j-summary');
+    if (!hit) { return; }
+    var node = hit.parentElement;
+    if (!node) { return; }
+    var children = node.querySelector(':scope > .j-children');
+    var arrow = node.querySelector(':scope > .j-toggle');
+    if (!children || !arrow) { return; }
+    var collapsed = children.classList.toggle('collapsed');
+    arrow.innerHTML = collapsed ? '&#x25B8;' : '&#x25BE;';
+  });
+
   // ---- Detail pane ----
 
   function updateDetail(record, lineNumber) {
@@ -80,7 +94,7 @@
   function collapsible(id, open, close, summary, innerHtml) {
     return (
       '<span id="' + id + '">' +
-        '<span class="j-toggle" onclick="toggle(\'' + id + '\')">&#x25BE;</span>' +
+        '<span class="j-toggle">&#x25BE;</span>' +
         '<span class="j-bracket">' + open + '</span>' +
         '<div class="j-children" id="' + id + '-c">' + innerHtml + '</div>' +
         '<span class="j-summary" id="' + id + '-s"> ' + esc(summary) + ' </span>' +
@@ -88,12 +102,4 @@
       '</span>'
     );
   }
-
-  window.toggle = function toggle(id) {
-    var children = document.getElementById(id + '-c');
-    var arrow = document.querySelector('#' + id + ' > .j-toggle');
-    if (!children || !arrow) { return; }
-    var collapsed = children.classList.toggle('collapsed');
-    arrow.innerHTML = collapsed ? '&#x25B8;' : '&#x25BE;';
-  };
 }());

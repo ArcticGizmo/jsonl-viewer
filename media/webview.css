@@ -60,6 +60,7 @@ body {
 
 .j-summary {
   display: none;
+  cursor: pointer;
   color: var(--vscode-descriptionForeground);
   font-style: italic;
   font-size: 0.9em;
