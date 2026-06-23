@@ -2,67 +2,17 @@
   'use strict';
 
   const vscode = acquireVsCodeApi();
-  let activeLineNumber = -1;
-  let lineIndex = {};
 
   window.addEventListener('message', function (event) {
     var msg = event.data;
-    if (msg.type === 'index') { buildList(msg.records); }
     if (msg.type === 'update') { updateDetail(msg.record, msg.lineNumber); }
   });
 
   vscode.postMessage({ type: 'ready' });
 
-  // ---- Record list ----
-
-  function buildList(records) {
-    lineIndex = {};
-    var list = document.getElementById('recordList');
-    list.innerHTML = '';
-
-    records.forEach(function (rec, i) {
-      lineIndex[rec.lineNumber] = i;
-
-      var div = document.createElement('div');
-      div.className = 'record-item' + (rec.lineNumber === activeLineNumber ? ' active' : '');
-      div.dataset.line = rec.lineNumber;
-
-      var num = document.createElement('span');
-      num.className = 'rec-num';
-      num.textContent = '#' + (i + 1);
-
-      var label = document.createElement('span');
-      label.className = 'rec-label';
-      label.textContent = rec.summary;
-
-      div.appendChild(num);
-      div.appendChild(label);
-      div.addEventListener('click', function () {
-        vscode.postMessage({ type: 'jumpTo', lineNumber: rec.lineNumber });
-      });
-      list.appendChild(div);
-    });
-  }
-
-  function setActiveListItem(lineNumber) {
-    activeLineNumber = lineNumber;
-    var prev = document.querySelector('.record-item.active');
-    if (prev) { prev.classList.remove('active'); }
-
-    var idx = lineIndex[lineNumber];
-    if (idx == null) { return; }
-    var items = document.querySelectorAll('.record-item');
-    var item = items[idx];
-    if (item) {
-      item.classList.add('active');
-      item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  }
-
   // ---- Detail pane ----
 
   function updateDetail(record, lineNumber) {
-    setActiveListItem(lineNumber);
     var pane = document.getElementById('detailPane');
 
     if (record === null || record === undefined) {

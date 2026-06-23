@@ -44,11 +44,6 @@
           "type": "boolean",
           "default": true,
           "description": "Automatically open the preview panel when a .jsonl file becomes active."
-        },
-        "jsonlViewer.summaryKey": {
-          "type": "string",
-          "default": "",
-          "description": "JSON field to use as the label in the record list (e.g. \"type\" or \"role\"). Leave empty to use the raw line text."
         }
       }
     }

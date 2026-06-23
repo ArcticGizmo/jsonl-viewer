@@ -1,9 +1,7 @@
 import * as vscode from 'vscode';
-import { parseLine, buildIndex } from './JsonlDocument';
+import { parseLine } from './JsonlDocument';
 
-type WebviewMessage =
-  | { type: 'jumpTo'; lineNumber: number }
-  | { type: 'ready' };
+type WebviewMessage = { type: 'ready' };
 
 export class JsonlPreviewPanel {
   private static instance: JsonlPreviewPanel | undefined;
@@ -43,7 +41,6 @@ export class JsonlPreviewPanel {
     // Re-push whenever the panel becomes visible (handles late reveals)
     this.panel.onDidChangeViewState(({ webviewPanel }) => {
       if (webviewPanel.visible) {
-        this.pushIndex();
         this.pushRecord();
       }
     }, null, this.disposables);
@@ -53,7 +50,6 @@ export class JsonlPreviewPanel {
 
     // Fallback: push after 500ms in case 'ready' message was still missed
     setTimeout(() => {
-      this.pushIndex();
       this.pushRecord();
     }, 500);
   }
@@ -87,7 +83,6 @@ export class JsonlPreviewPanel {
     if (!inst || inst.editor?.document !== document) {
       return;
     }
-    inst.pushIndex();
     inst.schedulePushRecord();
   }
 
@@ -99,7 +94,6 @@ export class JsonlPreviewPanel {
 
   private switchEditor(editor: vscode.TextEditor): void {
     this.editor = editor;
-    this.pushIndex();
     this.pushRecord();
   }
 
@@ -119,31 +113,8 @@ export class JsonlPreviewPanel {
     this.panel.webview.postMessage({ type: 'update', record, lineNumber });
   }
 
-  private pushIndex(): void {
-    if (!this.editor) {
-      return;
-    }
-    const cfg = vscode.workspace.getConfiguration('jsonlViewer');
-    const summaryKey = cfg.get<string>('summaryKey', '') || undefined;
-    const records = buildIndex(this.editor.document, summaryKey);
-    this.panel.webview.postMessage({ type: 'index', records });
-  }
-
   private handleMessage(msg: WebviewMessage): void {
-    if (msg.type === 'jumpTo') {
-      const target = vscode.window.visibleTextEditors.find(
-        e => e.document === this.editor?.document
-      );
-      if (target) {
-        const pos = new vscode.Position(msg.lineNumber, 0);
-        target.selection = new vscode.Selection(pos, pos);
-        target.revealRange(
-          new vscode.Range(pos, pos),
-          vscode.TextEditorRevealType.InCenterIfOutsideViewport
-        );
-      }
-    } else if (msg.type === 'ready') {
-      this.pushIndex();
+    if (msg.type === 'ready') {
       this.pushRecord();
     }
   }
@@ -185,13 +156,8 @@ export class JsonlPreviewPanel {
   <link rel="stylesheet" href="${styleUri}">
 </head>
 <body>
-  <div class="layout">
-    <div class="record-list" id="recordList">
-      <div class="placeholder">Loading&#x2026;</div>
-    </div>
-    <div class="detail-pane" id="detailPane">
-      <div class="placeholder">Move cursor to a JSONL record.</div>
-    </div>
+  <div class="detail-pane" id="detailPane">
+    <div class="placeholder">Move cursor to a JSONL record.</div>
   </div>
   <script src="${scriptUri}"></script>
 </body>
