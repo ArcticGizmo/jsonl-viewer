@@ -113,18 +113,14 @@ export class JsonlPreview {
       this.content = raw;
     }
 
-    this.onDidChangeEmitter.fire(PREVIEW_URI);
     await this.ensureVisible();
+    // Refresh in case the document was served from cache on open (a closed
+    // virtual doc can linger), so the preview reflects the current line.
+    this.onDidChangeEmitter.fire(PREVIEW_URI);
   }
 
   private async ensureVisible(): Promise<void> {
-    if (this.disposed) {
-      return;
-    }
-    const alreadyOpen = vscode.workspace.textDocuments.some(
-      d => d.uri.toString() === PREVIEW_URI.toString()
-    );
-    if (alreadyOpen) {
+    if (this.disposed || this.isPreviewTabOpen()) {
       return;
     }
     const doc = await vscode.workspace.openTextDocument(PREVIEW_URI);
@@ -133,6 +129,16 @@ export class JsonlPreview {
       preserveFocus: true,
       preview: true,
     });
+  }
+
+  private isPreviewTabOpen(): boolean {
+    return vscode.window.tabGroups.all.some(group =>
+      group.tabs.some(
+        tab =>
+          tab.input instanceof vscode.TabInputText &&
+          tab.input.uri.toString() === PREVIEW_URI.toString()
+      )
+    );
   }
 
   private teardown(): void {
