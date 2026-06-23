@@ -1,0 +1,69 @@
+{
+  "name": "jsonl-viewer",
+  "displayName": "JSONL Viewer",
+  "description": "Side-by-side preview for .jsonl files with collapsible tree view and record list",
+  "version": "0.1.0",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [
+    "onLanguage:jsonl"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "jsonl",
+        "aliases": ["JSONL", "JSON Lines", "NDJSON"],
+        "extensions": [".jsonl", ".ndjson", ".jsonlines"]
+      }
+    ],
+    "commands": [
+      {
+        "command": "jsonlViewer.openPreview",
+        "title": "Open JSONL Preview",
+        "category": "JSONL",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "jsonlViewer.openPreview",
+          "when": "resourceLangId == jsonl",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "JSONL Viewer",
+      "properties": {
+        "jsonlViewer.autoOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically open the preview panel when a .jsonl file becomes active."
+        },
+        "jsonlViewer.summaryKey": {
+          "type": "string",
+          "default": "",
+          "description": "JSON field to use as the label in the record list (e.g. \"type\" or \"role\"). Leave empty to use the raw line text."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "vscode:prepublish": "node esbuild.js --production",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0",
+    "esbuild": "^0.20.0",
+    "@vscode/vsce": "^2.24.0"
+  }
+}
