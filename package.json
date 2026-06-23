@@ -23,7 +23,7 @@
     "commands": [
       {
         "command": "jsonlViewer.openPreview",
-        "title": "Open JSONL Preview",
+        "title": "Open JSONL Preview to the Side",
         "category": "JSONL",
         "icon": "$(open-preview)"
       }
@@ -42,8 +42,8 @@
       "properties": {
         "jsonlViewer.autoOpen": {
           "type": "boolean",
-          "default": true,
-          "description": "Automatically open the preview panel when a .jsonl file becomes active."
+          "default": false,
+          "description": "Automatically open the preview panel when a .jsonl file becomes active. When off, use the preview icon in the editor's top-right toolbar to open it."
         }
       }
     }
